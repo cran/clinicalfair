@@ -9,46 +9,175 @@ fairness_metrics(
   metrics = c("selection_rate", "tpr", "fpr", "ppv", "accuracy", "auc", "brier"),
   ci = FALSE,
   n_boot = 2000L,
-  ci_level = 0.95
+  ci_level = 0.95,
+  adjust = c("none", "bonferroni"),
+  seed = NULL
 )
 }
 \arguments{
 \item{data}{A \link{fairness_data} object.}
 
-\item{metrics}{Character vector of metrics to compute. Default
-computes all available metrics. Options: \code{"selection_rate"},
-\code{"tpr"}, \code{"fpr"}, \code{"ppv"}, \code{"accuracy"},
-\code{"auc"}, \code{"brier"}.}
+\item{metrics}{Character vector of metrics to compute. The default
+is the seven metrics \code{"selection_rate"}, \code{"tpr"}, \code{"fpr"},
+\code{"ppv"}, \code{"accuracy"}, \code{"auc"} and \code{"brier"}. Four more are
+computed on request: \code{"npv"}, \code{"fnr"}, \code{"specificity"} and
+\code{"net_benefit"}. Any other name is an error.}
 
 \item{ci}{Logical; if \code{TRUE}, compute bootstrap confidence
-intervals for each metric. Default \code{FALSE}.}
+intervals for each metric and for its ratio and difference to the
+reference group. Default \code{FALSE}.}
 
 \item{n_boot}{Number of bootstrap replicates when \code{ci = TRUE}.
-Default 2000.}
+Default 2000. At least 1000 replicates are advisable for 95\%
+percentile limits. The \code{n_boot} column of the result gives the
+number that could be used.}
 
 \item{ci_level}{Confidence level for the interval. Default 0.95.}
+
+\item{adjust}{\code{"none"} (default) or \code{"bonferroni"}. With
+\code{"bonferroni"} the limits for ratio and difference are computed at
+the level \code{1 - (1 - ci_level) / m}, where \code{m} is the number of
+comparisons with the reference group in the call that get limits:
+the rows of the other groups whose \code{ratio} or \code{difference} is not
+\code{NA}. Net benefit against a reference value at or below zero, for
+instance, has no ratio but a difference, and counts. \code{m} is counted
+before the limits of comparisons whose bootstrap replicates do not
+vary are left out (see Details), so these count as well. When no
+comparison counts, \code{m} is 0 and the limits keep \code{ci_level}. The
+intervals for each group's own value keep \code{ci_level}.}
+
+\item{seed}{\code{NULL} (default) or a single whole number. When given,
+the bootstrap starts from this seed with R's default generators,
+so the result does not depend on the state of the caller's random
+number generator, and that state is put back when the function
+returns or fails. With \code{NULL} the caller's generator is used and
+advanced. Not used when \code{ci = FALSE}.}
 }
 \value{
 A \code{fairness_metrics} object (tibble) with columns:
 \code{group}, \code{metric}, \code{value}, \code{ratio} (vs reference group),
-\code{difference} (vs reference group). When \code{ci = TRUE}, additional
-columns \code{ci_lower} and \code{ci_upper} are included.
+\code{difference} (vs reference group), \code{n}, \code{status} and \code{reason}.
+When \code{ci = TRUE}, \code{ci_lower} and \code{ci_upper} follow \code{value},
+\code{ci_reason} follows \code{reason}, and \code{n_boot} is added as the last
+column. Before it come the limits for the comparison with the
+reference group, \code{ratio_lower}, \code{ratio_upper}, \code{difference_lower}
+and \code{difference_upper}, and the numbers of replicate pairs behind
+them, \code{n_boot_ratio} and \code{n_boot_difference}. In the rows of the
+reference group these six columns are \code{NA}. \code{ci_reason} is \code{NA}
+unless limits are left out because the bootstrap replicates do not
+vary (see Details), and then says in which group they do not.
+
+\code{n} counts the records behind the metric: the group size for
+selection rate, accuracy, Brier score and net benefit, the
+observed positives for TPR and FNR, the observed negatives for
+FPR and specificity, the predicted positives for PPV, the
+predicted negatives for NPV, and the smaller of the positive and
+negative counts for AUC. It is zero exactly when the metric is not
+estimable, with one exception: net benefit is not estimable in a
+group whose threshold is 1, whatever its size. \code{status} is \code{"ok"} or
+\code{"not_estimable"}; in the second case \code{value} is \code{NA} and \code{reason}
+says which count is zero. \code{n_boot} is the number of bootstrap
+replicates in which the metric could be computed.
+
+With \code{ci = TRUE} the result also carries the attributes
+\code{ci_level}, \code{adjust}, \code{n_comparisons} (the number \code{m} above) and
+\code{comparison_level}, the level used for the comparison limits.
 }
 \description{
-Calculates a comprehensive set of group-wise and comparative
-fairness metrics from a \code{fairness_data} object, with optional
-bootstrap confidence intervals.
+Calculates group-wise metrics and comparisons with a reference group
+from a \code{fairness_data} object, with optional bootstrap confidence
+intervals for each group's value and for its ratio and difference to
+the reference group.
 }
 \details{
-Fairness is assessed by comparing metric values across groups.
-A ratio of 1.0 or difference of 0.0 indicates perfect parity.
-Common thresholds: ratio in \eqn{[0.8, 1.25]} (four-fifths rule,
-EEOC guidelines) or difference < 0.05.
+Fairness is assessed by comparing metric values across groups. A
+ratio of 1 or a difference of 0 means that the group and the
+reference group have the same value. \code{\link[=fairness_report]{fairness_report()}} screens
+the ratios against the band \eqn{[0.8, 1.25]}. For selection rates
+its lower limit comes from the four-fifths rule of the Uniform
+Guidelines on Employee Selection Procedures (1978) of the United
+States, 29 CFR 1607.4(D): a selection rate below four-fifths of the
+highest rate of the groups is generally taken as evidence of adverse
+impact. The band applies the rule only when the reference group has
+the highest selection rate, as it has by default. Against a
+reference group named in \code{\link[=fairness_data]{fairness_data()}}, a group whose rate is
+below four-fifths of the highest rate may not be flagged: with rates
+of 0.50, 0.41 and 0.33 in the groups A, B and C and the reference
+group B, the ratios are 1.220 and 0.805 and nothing is flagged,
+although the rate of C is 0.66 times that of A. The upper limit,
+1.25 = 1 / 0.8, applies the rule the other way round, to a reference
+group whose rate is below four-fifths of that of the group compared.
+For the other metrics the band is only a screening convention, with
+no comparable source.
+
+A metric whose denominator is zero in a group is not estimable. It
+is returned as \code{NA}, never as zero. \code{ratio} and \code{difference} are
+\code{NA} whenever either value is not estimable, and \code{ratio} is also
+\code{NA} when the reference value is zero.
+
+AUC is the probability that a randomly chosen positive record has a
+higher score than a randomly chosen negative one, with tied scores
+counted as one half. It does not depend on the order of the rows.
+
+The four metrics outside the default set are the negative
+predictive value (\code{"npv"}, true negatives among the predicted
+negatives), the false negative rate (\code{"fnr"}, one minus TPR), the
+specificity (one minus FPR) and the net benefit at the decision
+threshold \eqn{t} the \code{fairness_data} object gives the group
+(Vickers and Elkin 2006),
+\deqn{TP / n - FP / n \times t / (1 - t),}{TP / n - FP / n * t / (1 - t),}
+with \eqn{n} the group size. Net benefit is not estimable at
+\eqn{t = 1}. It can be zero or negative, so its \code{ratio} is \code{NA}
+unless the reference value is positive; \code{difference} is the
+comparison to read for it.
 
 When \code{ci = TRUE}, percentile bootstrap confidence intervals are
 computed by resampling within each group. This accounts for
-sampling variability and is recommended when reporting fairness
-metrics for regulatory or publication purposes.
+sampling variability. \code{ci_lower} and \code{ci_upper} describe the metric
+within one group. They are not intervals for \code{ratio} or
+\code{difference}, which have their own limits, described next. In a
+small group some replicates may hold no positive or no negative
+records, or, for PPV, no positive prediction; the interval then
+rests on the remaining replicates, whose number is given in
+\code{n_boot}.
+
+The groups are independent samples, so replicate \eqn{b} of a group
+is paired with replicate \eqn{b} of the reference group. The ratio
+and the difference of the two replicate values are computed for
+each pair, and \code{ratio_lower}, \code{ratio_upper}, \code{difference_lower} and
+\code{difference_upper} are the percentile limits of these. A pair in
+which either value is not estimable is left out. A pair whose
+reference value is zero has an infinite ratio when the group's
+value is positive and is left out of the ratio when that is zero
+too, so \code{ratio_upper} can be \code{Inf}: the data then do not bound the
+ratio from above. For net benefit a reference value at or below
+zero is treated in this way, with the sign of the group's value.
+\code{n_boot_ratio} and \code{n_boot_difference} give the number of pairs
+used. When \code{ratio} itself is \code{NA}, as with a reference value of
+zero, it has no limits and \code{n_boot_ratio} is 0.
+
+With \code{adjust = "bonferroni"} each comparison limit leaves
+\verb{(1 - ci_level) / (2 m)} in its tail, and far more replicates are
+needed than for a single 95\% interval. A message is given when
+fewer than 25 replicates are expected beyond each limit, that is
+when \code{n_boot} is below \code{50 / (1 - comparison_level)}, unless \code{m} is
+0 and nothing is adjusted. This is the rule behind the advice of
+1000 replicates for 95\% limits; the number of replicates beyond a
+limit then has a relative standard error of about one fifth.
+
+When every bootstrap replicate of a metric takes the same value in a
+group, as for a rate of 0 or 1, the percentile interval would have
+zero width and say nothing about the sampling error of the estimate.
+Such an interval is left out: \code{ci_lower} and \code{ci_upper} are \code{NA} and
+\code{ci_reason} is "bootstrap replicates do not vary in this group". The
+limits for ratio and difference are left out in the same way when
+the replicates do not vary in the group, in the reference group
+("in the reference group") or in both ("in either group"), and
+\code{n_boot_ratio} and \code{n_boot_difference} are then 0. \code{\link[=fairness_report]{fairness_report()}}
+does not classify such a comparison.
+
+Percentile intervals are also too narrow when \code{n} is small, and the
+comparison limits share this weakness.
 }
 \examples{
 set.seed(42)
@@ -60,11 +189,29 @@ fd <- fairness_data(
 fairness_metrics(fd)
 
 # With bootstrap CIs
-fairness_metrics(fd, ci = TRUE, n_boot = 500)
+fairness_metrics(fd, ci = TRUE, n_boot = 1000)
+
+# Metrics outside the default set, with a fixed seed
+fairness_metrics(fd, metrics = c("npv", "fnr", "net_benefit"),
+                 ci = TRUE, n_boot = 1000, seed = 1)
 
 }
 \references{
-Obermeyer Z, et al. (2019). Dissecting racial bias in an
-algorithm used to manage the health of populations. \emph{Science},
-366(6464):447--453. \doi{10.1126/science.aax2342}
+Equal Employment Opportunity Commission, Civil Service Commission,
+Department of Labor and Department of Justice (1978). Uniform
+Guidelines on Employee Selection Procedures. 29 CFR 1607.4(D).
+
+Vickers AJ, Elkin EB (2006). Decision curve analysis: a novel
+method for evaluating prediction models. \emph{Medical Decision
+Making}, 26(6):565--574. \doi{10.1177/0272989X06295361}
 }
+\concept{AUC}
+\concept{Brier score}
+\concept{algorithmic fairness}
+\concept{bootstrap confidence intervals}
+\concept{false positive rate}
+\concept{net benefit}
+\concept{positive predictive value}
+\concept{selection rate}
+\concept{subgroup performance}
+\concept{true positive rate}

@@ -31,6 +31,7 @@ plot_calibration(fd)
 ## ----mitigation---------------------------------------------------------------
 mit <- threshold_optimize(fd, objective = "equalized_odds")
 mit
+mit$status
 
 ## ----intersectional-----------------------------------------------------------
 set.seed(42)

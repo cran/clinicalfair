@@ -4,13 +4,17 @@
 \alias{autoplot.fairness_metrics}
 \title{Plot fairness metrics disparity}
 \usage{
-\method{autoplot}{fairness_metrics}(object, type = c("disparity", "roc", "calibration"), ...)
+\method{autoplot}{fairness_metrics}(object, type = "disparity", ...)
 }
 \arguments{
 \item{object}{A \code{fairness_metrics} object.}
 
-\item{type}{Plot type: \code{"disparity"} (default), \code{"roc"},
-or \code{"calibration"}.}
+\item{type}{Plot type. \code{"disparity"} is the default and the only
+type this method draws. A \code{fairness_metrics} object holds the
+metric values and not the records, so ROC and calibration curves
+cannot be drawn from it: \code{"roc"} and \code{"calibration"} are an error
+that points to \code{\link[=plot_roc]{plot_roc()}} and \code{\link[=plot_calibration]{plot_calibration()}}, which take
+the \link{fairness_data} object.}
 
 \item{...}{Additional arguments (unused).}
 }
@@ -18,7 +22,13 @@ or \code{"calibration"}.}
 A ggplot object.
 }
 \description{
-Plot fairness metrics disparity
+Draws each group's value of every metric as a bar, one panel per
+metric, with the reference group named in the caption.
+}
+\details{
+The bars show the \code{value} column. Ratios, differences and intervals
+are not drawn. Values that are not estimable have no bar and are
+counted in the caption.
 }
 \examples{
 \donttest{
@@ -33,3 +43,5 @@ autoplot(fm)
 }
 
 }
+\concept{algorithmic fairness}
+\concept{subgroup performance}

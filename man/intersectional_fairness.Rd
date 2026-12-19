@@ -9,7 +9,14 @@ intersectional_fairness(
   labels,
   ...,
   threshold = 0.5,
-  min_group_size = 10L
+  min_group_size = 10L,
+  reference_group = NULL,
+  metrics = c("selection_rate", "tpr", "fpr", "ppv", "accuracy", "auc", "brier"),
+  ci = FALSE,
+  n_boot = 2000L,
+  ci_level = 0.95,
+  adjust = c("none", "bonferroni"),
+  seed = NULL
 )
 }
 \arguments{
@@ -25,6 +32,22 @@ Names become the attribute labels.}
 \item{min_group_size}{Minimum number of observations required per
 intersectional group. Groups below this threshold are dropped
 with a warning. Default 10.}
+
+\item{reference_group}{Name of the intersectional group to compare
+the others with, written as the attribute values joined by
+\code{" x "} in the order of the attributes, for example
+\code{"Black x Female"}. If \code{NULL} (default), the group with the
+highest selection rate among those kept is used.}
+
+\item{metrics}{Character vector of metrics, passed to
+\code{\link[=fairness_metrics]{fairness_metrics()}}. The default is the same seven metrics;
+\code{"npv"}, \code{"fnr"}, \code{"specificity"} and \code{"net_benefit"} are computed
+on request.}
+
+\item{ci, n_boot, ci_level, adjust, seed}{Passed to
+\code{\link[=fairness_metrics]{fairness_metrics()}}: bootstrap intervals for each group's value
+and for its ratio and difference to the reference group, their
+level, the adjustment for the number of comparisons, and the seed.}
 }
 \value{
 A \code{fairness_metrics} object with intersectional groups.
@@ -34,6 +57,19 @@ Groups with fewer than \code{min_group_size} observations are excluded.
 Evaluates fairness across combinations of multiple protected
 attributes (e.g., race x sex), revealing disparities hidden by
 single-attribute analysis.
+}
+\details{
+The default reference group is chosen from the data: it is the
+group with the highest selection rate at the threshold, and the
+first of them in sorted order when several share that rate.
+Group size plays no part in the choice, so a group only just above
+\code{min_group_size} can become the reference. Every ratio and
+difference then rests on that group's few records; a rate of 0 or 1
+is common in a small group and leaves the ratios without a value or
+at an extreme one. Name the reference with \code{reference_group} to
+avoid this, and use \code{ci = TRUE} to see how much the comparisons can
+vary. With many groups the number of comparisons grows quickly;
+\code{adjust = "bonferroni"} accounts for it.
 }
 \examples{
 set.seed(42)
@@ -45,9 +81,23 @@ intersectional_fairness(
   sex = sample(c("Male", "Female"), n, replace = TRUE)
 )
 
+# A named reference group, with intervals for the comparisons
+intersectional_fairness(
+  predictions = runif(n),
+  labels = rbinom(n, 1, 0.3),
+  race = sample(c("White", "Black"), n, replace = TRUE),
+  sex = sample(c("Male", "Female"), n, replace = TRUE),
+  reference_group = "White x Male",
+  ci = TRUE, n_boot = 500, seed = 1
+)
+
 }
 \references{
 Buolamwini J, Gebru T (2018). Gender Shades: Intersectional
 Accuracy Disparities in Commercial Gender Classification.
 \emph{Conference on Fairness, Accountability and Transparency}.
 }
+\concept{algorithmic fairness}
+\concept{bootstrap confidence intervals}
+\concept{intersectional subgroups}
+\concept{subgroup performance}

@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>A worked example: low birth weight</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">A worked example: low birth weight</h1>
+
+
+
+<div id="the-question" class="section level2">
+<h2>The question</h2>
+<p><code>MASS::birthwt</code> records 189 births at a hospital in
+Massachusetts in 1986, with an indicator <code>low</code> for a birth
+weight below 2500 grams and the mother’s race as recorded at the time.
+This vignette fits a plain logistic model for <code>low</code>, audits
+it with clinicalfair, and reports what the audit does and does not
+establish. The cohort is small, which is the point: most of the
+comparisons come out inconclusive, and the package says so rather than
+declaring the model fair.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(clinicalfair)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>bw <span class="ot">&lt;-</span> MASS<span class="sc">::</span>birthwt</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>bw<span class="sc">$</span>race <span class="ot">&lt;-</span> <span class="fu">factor</span>(bw<span class="sc">$</span>race, <span class="at">levels =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>                  <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;White&quot;</span>, <span class="st">&quot;Black&quot;</span>, <span class="st">&quot;Other&quot;</span>))</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="fu">table</span>(bw<span class="sc">$</span>race)</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="co">#&gt; White Black Other </span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="co">#&gt;    96    26    67</span></span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">tapply</span>(bw<span class="sc">$</span>low, bw<span class="sc">$</span>race, mean), <span class="dv">3</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a><span class="co">#&gt; White Black Other </span></span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a><span class="co">#&gt; 0.240 0.423 0.373</span></span></code></pre></div>
+<p>The three groups hold 96, 26 and 67 mothers. Low birth weight was
+recorded for 24.0% of the White group, 42.3% of the Black group and
+37.3% of the Other group. Race is not a predictor in the model below; it
+is the attribute the model is audited against.</p>
+</div>
+<div id="predictions-the-model-has-not-seen" class="section level2">
+<h2>Predictions the model has not seen</h2>
+<p>A model scored on the records it was fitted to looks better than it
+is, and so does an audit of those scores. The risks below come from
+10-fold cross-validation: each record is scored by a model fitted
+without the fold it belongs to.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>form <span class="ot">&lt;-</span> low <span class="sc">~</span> age <span class="sc">+</span> lwt <span class="sc">+</span> smoke <span class="sc">+</span> ht <span class="sc">+</span> ui</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>folds <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">rep_len</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>, <span class="fu">nrow</span>(bw)))</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>risk <span class="ot">&lt;-</span> <span class="fu">numeric</span>(<span class="fu">nrow</span>(bw))</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="cf">for</span> (f <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>) {</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>  fit <span class="ot">&lt;-</span> <span class="fu">glm</span>(form, <span class="at">family =</span> binomial, <span class="at">data =</span> bw[folds <span class="sc">!=</span> f, ])</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>  risk[folds <span class="sc">==</span> f] <span class="ot">&lt;-</span> <span class="fu">predict</span>(fit, <span class="at">newdata =</span> bw[folds <span class="sc">==</span> f, ],</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>                              <span class="at">type =</span> <span class="st">&quot;response&quot;</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>}</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">range</span>(risk), <span class="dv">3</span>)</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co">#&gt; [1] 0.041 0.883</span></span></code></pre></div>
+</div>
+<div id="choosing-a-decision-threshold" class="section level2">
+<h2>Choosing a decision threshold</h2>
+<p>The default threshold of 0.5 does not suit this cohort. The event
+occurs in about a third of the births, so few predicted risks reach one
+half.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">c</span>(<span class="at">at_0.5 =</span> <span class="fu">sum</span>(risk <span class="sc">&gt;=</span> <span class="fl">0.5</span>), <span class="at">at_0.3 =</span> <span class="fu">sum</span>(risk <span class="sc">&gt;=</span> <span class="fl">0.3</span>))</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co">#&gt; at_0.5 at_0.3 </span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt;     22     84</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="fu">tapply</span>(risk <span class="sc">&gt;=</span> <span class="fl">0.5</span>, bw<span class="sc">$</span>race, sum)</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt; White Black Other </span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt;    14     0     8</span></span></code></pre></div>
+<p>Only 22 of the 189 risks reach 0.5, and none of the 26 in the Black
+group. At that threshold the group has no positive prediction, so its
+PPV is not estimable and its selection rate, and the ratio built from
+it, are zero. A threshold of 0.3, close to the prevalence of 0.312,
+leaves every group with positive and negative predictions. The choice is
+a decision about how many false positives are worth one false negative;
+it is not read off the data.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>fd <span class="ot">&lt;-</span> <span class="fu">fairness_data</span>(<span class="at">predictions =</span> risk, <span class="at">labels =</span> bw<span class="sc">$</span>low,</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>                    <span class="at">protected_attr =</span> bw<span class="sc">$</span>race, <span class="at">threshold =</span> <span class="fl">0.3</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>fd</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt; ── Fairness evaluation data</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt; n = 189 | prevalence = 0.312</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt; Groups: &quot;Black, Other, White&quot;</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt; Reference: &quot;White&quot; | Threshold: 0.3</span></span></code></pre></div>
+<p>The reference group is the one with the highest selection rate, here
+White, and every ratio below is to that group.</p>
+</div>
+<div id="metrics-with-intervals" class="section level2">
+<h2>Metrics with intervals</h2>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>fm <span class="ot">&lt;-</span> <span class="fu">fairness_metrics</span>(fd, <span class="at">ci =</span> <span class="cn">TRUE</span>, <span class="at">n_boot =</span> <span class="dv">2000</span>, <span class="at">seed =</span> <span class="dv">2026</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">as.data.frame</span>(fm)[, <span class="fu">c</span>(<span class="st">&quot;group&quot;</span>, <span class="st">&quot;metric&quot;</span>, <span class="st">&quot;value&quot;</span>, <span class="st">&quot;ci_lower&quot;</span>,</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>                            <span class="st">&quot;ci_upper&quot;</span>, <span class="st">&quot;n&quot;</span>)], <span class="at">digits =</span> <span class="dv">3</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt;    group         metric value ci_lower ci_upper  n</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt; 1  Black selection_rate 0.462    0.269    0.654 26</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt; 2  Black            tpr 0.636    0.333    0.909 11</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt; 3  Black            fpr 0.333    0.111    0.583 15</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt; 4  Black            ppv 0.583    0.300    0.857 12</span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt; 5  Black       accuracy 0.654    0.462    0.808 26</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#&gt; 6  Black          brier 0.243    0.160    0.339 26</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#&gt; 7  Black            auc 0.697    0.451    0.911 11</span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="co">#&gt; 8  Other selection_rate 0.388    0.269    0.507 67</span></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#&gt; 9  Other            tpr 0.520    0.320    0.720 25</span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="co">#&gt; 10 Other            fpr 0.310    0.179    0.445 42</span></span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a><span class="co">#&gt; 11 Other            ppv 0.500    0.310    0.690 26</span></span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a><span class="co">#&gt; 12 Other       accuracy 0.627    0.507    0.746 67</span></span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a><span class="co">#&gt; 13 Other          brier 0.220    0.170    0.271 67</span></span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a><span class="co">#&gt; 14 Other            auc 0.672    0.529    0.803 25</span></span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a><span class="co">#&gt; 15 White selection_rate 0.479    0.375    0.583 96</span></span>
+<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a><span class="co">#&gt; 16 White            tpr 0.696    0.500    0.875 23</span></span>
+<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a><span class="co">#&gt; 17 White            fpr 0.411    0.304    0.534 73</span></span>
+<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a><span class="co">#&gt; 18 White            ppv 0.348    0.213    0.488 46</span></span>
+<span id="cb5-23"><a href="#cb5-23" tabindex="-1"></a><span class="co">#&gt; 19 White       accuracy 0.615    0.510    0.708 96</span></span>
+<span id="cb5-24"><a href="#cb5-24" tabindex="-1"></a><span class="co">#&gt; 20 White          brier 0.186    0.148    0.225 96</span></span>
+<span id="cb5-25"><a href="#cb5-25" tabindex="-1"></a><span class="co">#&gt; 21 White            auc 0.681    0.565    0.786 23</span></span></code></pre></div>
+<p><code>n</code> is the number of records behind each value, and it is
+the number to read first. The TPR of the Black group rests on its 11
+low-birth-weight births, its FPR on 15 births, and its PPV on the 12
+records it predicts positive. An interval that runs from 0.33 to 0.91,
+as the TPR of that group does, also holds the TPR of each of the other
+two groups.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">as.data.frame</span>(fm)[fm<span class="sc">$</span>group <span class="sc">!=</span> <span class="st">&quot;White&quot;</span>,</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>                        <span class="fu">c</span>(<span class="st">&quot;group&quot;</span>, <span class="st">&quot;metric&quot;</span>, <span class="st">&quot;ratio&quot;</span>, <span class="st">&quot;ratio_lower&quot;</span>,</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>                          <span class="st">&quot;ratio_upper&quot;</span>, <span class="st">&quot;difference_lower&quot;</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>                          <span class="st">&quot;difference_upper&quot;</span>)], <span class="at">digits =</span> <span class="dv">3</span>)</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt;    group         metric ratio ratio_lower ratio_upper difference_lower</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt; 1  Black selection_rate 0.963       0.573        1.46          -0.2236</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt; 2  Black            tpr 0.915       0.468        1.48          -0.4000</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt; 3  Black            fpr 0.811       0.265        1.55          -0.3311</span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt; 4  Black            ppv 1.677       0.789        3.20          -0.0813</span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt; 5  Black       accuracy 1.064       0.728        1.43          -0.1803</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt; 6  Black          brier 1.303       0.838        1.96          -0.0318</span></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="co">#&gt; 7  Black            auc 1.024       0.657        1.43          -0.2399</span></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co">#&gt; 8  Other selection_rate 0.810       0.549        1.14          -0.2387</span></span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a><span class="co">#&gt; 9  Other            tpr 0.748       0.433        1.16          -0.4420</span></span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a><span class="co">#&gt; 10 Other            fpr 0.753       0.409        1.22          -0.2794</span></span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a><span class="co">#&gt; 11 Other            ppv 1.438       0.807        2.57          -0.0867</span></span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a><span class="co">#&gt; 12 Other       accuracy 1.020       0.789        1.30          -0.1398</span></span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a><span class="co">#&gt; 13 Other          brier 1.181       0.871        1.61          -0.0283</span></span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a><span class="co">#&gt; 14 Other            auc 0.988       0.747        1.28          -0.1883</span></span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a><span class="co">#&gt;    difference_upper</span></span>
+<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a><span class="co">#&gt; 1            0.1955</span></span>
+<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a><span class="co">#&gt; 2            0.2778</span></span>
+<span id="cb6-23"><a href="#cb6-23" tabindex="-1"></a><span class="co">#&gt; 3            0.1953</span></span>
+<span id="cb6-24"><a href="#cb6-24" tabindex="-1"></a><span class="co">#&gt; 4            0.5415</span></span>
+<span id="cb6-25"><a href="#cb6-25" tabindex="-1"></a><span class="co">#&gt; 5            0.2348</span></span>
+<span id="cb6-26"><a href="#cb6-26" tabindex="-1"></a><span class="co">#&gt; 6            0.1624</span></span>
+<span id="cb6-27"><a href="#cb6-27" tabindex="-1"></a><span class="co">#&gt; 7            0.2658</span></span>
+<span id="cb6-28"><a href="#cb6-28" tabindex="-1"></a><span class="co">#&gt; 8            0.0637</span></span>
+<span id="cb6-29"><a href="#cb6-29" tabindex="-1"></a><span class="co">#&gt; 9            0.0913</span></span>
+<span id="cb6-30"><a href="#cb6-30" tabindex="-1"></a><span class="co">#&gt; 10           0.0752</span></span>
+<span id="cb6-31"><a href="#cb6-31" tabindex="-1"></a><span class="co">#&gt; 11           0.3983</span></span>
+<span id="cb6-32"><a href="#cb6-32" tabindex="-1"></a><span class="co">#&gt; 12           0.1643</span></span>
+<span id="cb6-33"><a href="#cb6-33" tabindex="-1"></a><span class="co">#&gt; 13           0.0976</span></span>
+<span id="cb6-34"><a href="#cb6-34" tabindex="-1"></a><span class="co">#&gt; 14           0.1650</span></span></code></pre></div>
+<p>Some point ratios are far from 1: the Black group has a PPV 1.68
+times that of the White group, and the Other group a TPR 0.75 times as
+high. Every one of these intervals crosses 0.8 or 1.25, so none of them
+settles on which side of the band [0.8, 1.25] the ratio lies.</p>
+</div>
+<div id="the-report" class="section level2">
+<h2>The report</h2>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">fairness_report</span>(fd, <span class="at">ci =</span> <span class="cn">TRUE</span>, <span class="at">n_boot =</span> <span class="dv">2000</span>, <span class="at">seed =</span> <span class="dv">2026</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="co">#&gt; ── Fairness Report</span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt; Reference group: &quot;White&quot;</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="co">#&gt; ! 5 disparity flag(s):</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt; Black / ppv: ratio = 1.677</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt; Black / brier: ratio = 1.303</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co">#&gt; Other / tpr: ratio = 0.748</span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="co">#&gt; Other / fpr: ratio = 0.753</span></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="co">#&gt; Other / ppv: ratio = 1.438</span></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="co">#&gt; Ratio intervals at level 0.95</span></span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a><span class="co">#&gt; ℹ 14 comparison(s) inconclusive (interval crosses a band limit):</span></span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a><span class="co">#&gt; Black / selection_rate: ratio = 0.963 [0.573, 1.46]</span></span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a><span class="co">#&gt; Black / tpr: ratio = 0.915 [0.468, 1.481]</span></span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a><span class="co">#&gt; Black / fpr: ratio = 0.811 [0.265, 1.551]</span></span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a><span class="co">#&gt; Black / ppv: ratio = 1.677 [0.789, 3.2]</span></span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a><span class="co">#&gt; Black / accuracy: ratio = 1.064 [0.728, 1.432]</span></span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a><span class="co">#&gt; Black / brier: ratio = 1.303 [0.838, 1.961]</span></span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a><span class="co">#&gt; Black / auc: ratio = 1.024 [0.657, 1.43]</span></span>
+<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a><span class="co">#&gt; Other / selection_rate: ratio = 0.81 [0.549, 1.14]</span></span>
+<span id="cb7-23"><a href="#cb7-23" tabindex="-1"></a><span class="co">#&gt; Other / tpr: ratio = 0.748 [0.433, 1.161]</span></span>
+<span id="cb7-24"><a href="#cb7-24" tabindex="-1"></a><span class="co">#&gt; Other / fpr: ratio = 0.753 [0.409, 1.219]</span></span>
+<span id="cb7-25"><a href="#cb7-25" tabindex="-1"></a><span class="co">#&gt; Other / ppv: ratio = 1.438 [0.807, 2.574]</span></span>
+<span id="cb7-26"><a href="#cb7-26" tabindex="-1"></a><span class="co">#&gt; Other / accuracy: ratio = 1.02 [0.789, 1.303]</span></span>
+<span id="cb7-27"><a href="#cb7-27" tabindex="-1"></a><span class="co">#&gt; Other / brier: ratio = 1.181 [0.871, 1.61]</span></span>
+<span id="cb7-28"><a href="#cb7-28" tabindex="-1"></a><span class="co">#&gt; Other / auc: ratio = 0.988 [0.747, 1.283]</span></span>
+<span id="cb7-29"><a href="#cb7-29" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb7-30"><a href="#cb7-30" tabindex="-1"></a><span class="co">#&gt; 5 ratios of other metrics to the reference group are outside the [0.8, 1.25]</span></span>
+<span id="cb7-31"><a href="#cb7-31" tabindex="-1"></a><span class="co">#&gt; band. Rates at the decision threshold (TPR and FPR) change with the threshold:</span></span>
+<span id="cb7-32"><a href="#cb7-32" tabindex="-1"></a><span class="co">#&gt; threshold_optimize() searches a threshold for each group, and</span></span>
+<span id="cb7-33"><a href="#cb7-33" tabindex="-1"></a><span class="co">#&gt; calibration_metrics() shows whether a group needs recalibration instead.</span></span>
+<span id="cb7-34"><a href="#cb7-34" tabindex="-1"></a><span class="co">#&gt; Predictive values (PPV) also depend on how common the outcome is in each group;</span></span>
+<span id="cb7-35"><a href="#cb7-35" tabindex="-1"></a><span class="co">#&gt; calibration_metrics() shows whether the predicted risks match the observed</span></span>
+<span id="cb7-36"><a href="#cb7-36" tabindex="-1"></a><span class="co">#&gt; outcomes. The Brier score reflects calibration and discrimination, and how</span></span>
+<span id="cb7-37"><a href="#cb7-37" tabindex="-1"></a><span class="co">#&gt; common the outcome is; no threshold changes it, and calibration_metrics() shows</span></span>
+<span id="cb7-38"><a href="#cb7-38" tabindex="-1"></a><span class="co">#&gt; the calibration part. Of the 14 ratio intervals, 0 lie wholly outside [0.8,</span></span>
+<span id="cb7-39"><a href="#cb7-39" tabindex="-1"></a><span class="co">#&gt; 1.25], 14 cross a band limit and are inconclusive, and 0 lie wholly within it.</span></span></code></pre></div>
+<p>The report flags five comparisons, those whose point ratio lies
+outside [0.8, 1.25]: the PPV and the Brier score of the Black group, and
+the TPR, the FPR and the PPV of the Other group.
+<code>fairness_report(fd)</code> without intervals flags the same five.
+The intervals classify all 14 comparisons as inconclusive, the five
+flagged ones included. The reading to take away is that this cohort
+cannot resolve a ratio of 0.8 or 1.25 for any of these seven
+metrics.</p>
+</div>
+<div id="calibration" class="section level2">
+<h2>Calibration</h2>
+<p>Threshold metrics depend on the threshold; calibration does not.
+<code>calibration_metrics()</code> compares observed with expected
+events in each group.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>cal <span class="ot">&lt;-</span> <span class="fu">calibration_metrics</span>(fd)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>oe <span class="ot">&lt;-</span> cal<span class="sc">$</span>metric <span class="sc">==</span> <span class="st">&quot;oe_ratio&quot;</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">as.data.frame</span>(cal)[oe, <span class="fu">c</span>(<span class="st">&quot;group&quot;</span>, <span class="st">&quot;value&quot;</span>, <span class="st">&quot;ci_lower&quot;</span>, <span class="st">&quot;ci_upper&quot;</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>                               <span class="st">&quot;events&quot;</span>, <span class="st">&quot;expected&quot;</span>, <span class="st">&quot;ratio&quot;</span>,</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>                               <span class="st">&quot;ratio_lower&quot;</span>, <span class="st">&quot;ratio_upper&quot;</span>)], <span class="at">digits =</span> <span class="dv">3</span>)</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt;   group value ci_lower ci_upper events expected ratio ratio_lower ratio_upper</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt; 1 Black 1.530    0.976     2.40     11     7.19  2.04       1.151        3.62</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt; 4 Other 1.191    0.874     1.63     25    20.98  1.59       0.991        2.55</span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt; 7 White 0.749    0.525     1.07     23    30.69  1.00          NA          NA</span></span></code></pre></div>
+<p>Here the audit does find something. The model expects 30.7 low-birth-
+weight births in the White group and 23 occurred, an observed-to-
+expected ratio of 0.75; in the Black group it expects 7.19 and 11
+occurred, a ratio of 1.53. The interval of each of these two ratios
+includes 1, so on its own neither group’s count of events is shown to
+differ from the expected count. The ratio of the two ratios is 2.04,
+with an interval from 1.15 to 3.62 that excludes 1: compared with the
+White group, the model puts the Black group’s risk too low.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">as.data.frame</span>(cal)[<span class="sc">!</span>oe, <span class="fu">c</span>(<span class="st">&quot;group&quot;</span>, <span class="st">&quot;metric&quot;</span>, <span class="st">&quot;value&quot;</span>, <span class="st">&quot;ci_lower&quot;</span>,</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>                                <span class="st">&quot;ci_upper&quot;</span>, <span class="st">&quot;difference&quot;</span>,</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>                                <span class="st">&quot;difference_lower&quot;</span>, <span class="st">&quot;difference_upper&quot;</span>)],</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>      <span class="at">digits =</span> <span class="dv">3</span>)</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="co">#&gt;   group                metric  value ci_lower ci_upper difference</span></span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="co">#&gt; 2 Black calibration_intercept  0.707  -0.1082   1.5221      1.175</span></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a><span class="co">#&gt; 3 Black     calibration_slope  0.896  -0.4295   2.2218      0.280</span></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="co">#&gt; 5 Other calibration_intercept  0.298  -0.2254   0.8218      0.766</span></span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a><span class="co">#&gt; 6 Other     calibration_slope  0.770   0.0254   1.5153      0.155</span></span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a><span class="co">#&gt; 8 White calibration_intercept -0.468  -0.9731   0.0376      0.000</span></span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a><span class="co">#&gt; 9 White     calibration_slope  0.616   0.0819   1.1497      0.000</span></span>
+<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a><span class="co">#&gt;   difference_lower difference_upper</span></span>
+<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a><span class="co">#&gt; 2           0.2156             2.13</span></span>
+<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a><span class="co">#&gt; 3          -1.1488             1.71</span></span>
+<span id="cb9-15"><a href="#cb9-15" tabindex="-1"></a><span class="co">#&gt; 5           0.0382             1.49</span></span>
+<span id="cb9-16"><a href="#cb9-16" tabindex="-1"></a><span class="co">#&gt; 6          -0.7620             1.07</span></span>
+<span id="cb9-17"><a href="#cb9-17" tabindex="-1"></a><span class="co">#&gt; 8               NA               NA</span></span>
+<span id="cb9-18"><a href="#cb9-18" tabindex="-1"></a><span class="co">#&gt; 9               NA               NA</span></span></code></pre></div>
+<p>The calibration intercept says the same thing on the log-odds scale:
+0.71 in the Black group against -0.47 in the White group, a difference
+of 1.17 with an interval from 0.22 to 2.13 that excludes zero. The Black
+group, however, has 11 events, just above the limit of 10 below which
+<code>calibration_metrics()</code> gives no interval for intercept and
+slope. Its Wald intervals, and the intervals of the comparisons that
+involve it, are therefore rough, and the conclusion that the model puts
+its risk too low is tentative. The Other group is a borderline case. Its
+intercept exceeds that of the White group by 0.77, with an interval from
+0.04 to 1.49 that only just excludes zero, while the ratio of its
+observed-to-expected ratio to that of the White group is 1.59, with an
+interval from 0.99 to 2.55 that only just includes 1. The slopes are all
+below 1 and their intervals are wide, so the cohort does not say whether
+the risks are too spread out in one group more than in another.</p>
+</div>
+<div id="plots" class="section level2">
+<h2>Plots</h2>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">autoplot</span>(fm)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">plot_roc</span>(fd)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<p>The curves cross one another, and that of the Black group, drawn from
+11 positive and 15 negative records, moves in large steps. The three AUC
+values lie between 0.67 and 0.70, and every one of their intervals
+overlaps the other two.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">plot_calibration</span>(fd, <span class="at">n_bins =</span> <span class="dv">4</span>, <span class="at">binning =</span> <span class="st">&quot;quantile&quot;</span>, <span class="at">ci =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAkAAAAGwCAMAAAB2PiqAAAABblBMVEUAAAAAADoAAGYAOmYAOpAAZrYAujgHvD0LtT4VtDwVv0gWt0AXtT4XuEEXwEomqE0sunQ6AAA6ADo6AGY6OgA6OmY6OpA6ZrY6kJA6kNtEpcNHyW5Lp0lLqUxLslVNTU1NTW5NTY5NbqtNjshNz3RYn+1bq9VfofJhnP9lnv5ln/9mAABmADpmAGZmOgBmOjpmOpBmZgBmZmZmkJBmtrZmtv9qk9huTU1uTW5uTY5ubqtuo/1uq+RvmfJvnPZvpf9/f3+LtPmNm96OTU2OTW6OTY6OyP+PkdOPneCQOgCQOjqQOmaQkDqQkGaQtpCQ27aQ29uQ2/+Ruv+rbk2rbm6rbo6ryKur5P+2ZgC2Zjq225C22/+2/7a2/9u2///Ijk3I///TeXLbkDrb/7bb/9vb///kq27k///r6+v0mZP3gXj4dm34enH5gnr6n5n/tmb/yI7/25D/27b/29v/5Kv//7b//8j//9v//+T///9MIroFAAAACXBIWXMAAA7DAAAOwwHHb6hkAAAbi0lEQVR4nO2dCX/cxnmHV64Ip2myKqMm7tZtVpbX7TZ00qQtHR+0d1XZjKnWabmyQ6ZtRJaNDndDUmx54dt33pnBscDgmhkAA+z/+Ul7AC8Go8WjmcH1YuADYMCg7QqAbgOBgBEQCBgBgYAREAgYAYGAEV0Q6JW1IItFdbdSdoFArQfVt755qdWbAYFaD6ptfU34A4HaD0IXVjfd3VZOVsouEKj1IAhUN93dVu1VqpHxDwGBWg+qY32N+QOB2g+qYX3N+QOB2g/CGKhuurutnKyUXSBQ60EQSI/Lj475+/Xj8cOX4ZuK7m6rNirV4PiHaE2g1+N3uEC3T3f9F+8Gb0qc3VZ2guyur2F/WhPo6MFvRAt0/cUxNUbyTRnr6rayFGR1fU37034XdvnxS//68wP5Jma9AlZoYjO2LtDrh9wc+aaMdPQ/u60gDKL1yGmBEnR3WzlZKbu0LhDGQNaKmq+lQLdPd8Re2A72wsyC5mvYAtFfHAeyU9S89PqsgiPRrQdhDFQ3bW6rM2slGUZBIH0gkN31WQUC5Qd1Q6B5maB6gED5QZ0QaF4mqCYgUH5QFwSalwmqCwiUH9QFgaquzyoQKD8IAhUAgfKDIFABECg/yHWB5mWC6gQC5Qc5LtC8TFCtQKD8ILcFSl5/CIGUQCC767MKBMoPgkAFQKD8IAhUAATKD3JXINX9FxBICQRSBCnv34FASiBQOkh9/xcEUgKB7K7PKhAoPwgCFQCB8oMgUAEQKD/IRYGy73+HQEog0EpQTv4ECKQEAsWD8vJvQCAlEMju+qwCgfKDIFABECg/CAIVAIHyg9wSqCj/GARSAoFkUGH+OgikBAKJoOL8hxBICQSyuz6rOClQ28kpY3zbdgVMaGJbOSlQArRAdtdnFQiUG3T6h6KgifHqSkXNIZA+7Ql0enZ6WhDUjEAl82dCICWtCXR6dsYUyg9qRKCy+TMhkJIWBVounRDIapBdIFBe0Oly6UYXBoFMaHEQvVwWBUEg91lvgeYVioJAStZaoEr5MyGQknUWqFr+TAikZJ0FqiHILhAoNwgCFQGBcoMgUBEQKC9ouSw8mVqjQPMyQRrrswoEygtqVSCN/JkQSMl6CqSTPxMCKVlPgWoLsgsEyguCQIVAoLwgCFQIBMoLaksgxf0XEEiftRNIO38mBFLSmkDLZfFF9TUIpJ8/EwIpWTeBag6yCwTKCYJAxUCgnCAIVAwEyglqQaDM+98hkD5rJJBh/kwIpGR9BDLNnwmBlKyPQI0E2QUCZQfR1WQQqAAIlB0EgUoAgbKDmhWoIP8YBNJnLQSykj9zjQS6fjx++JI+vBgTu/z9nWNl7DoIZCd/5voIdPuUKfNu8O01c+loNzN4HQRqMMguLQl0/cWxf/mRbHCuPz/wb78+yAyGQFaD7NKSQJcfv+TecKgpYl0adWSCtpNTSpbLEkk2326iJpo0sSVbEog6rUAg/n75YXYr1FILxG8qbKIFKs7/XLao9WyBXovRNCNjHNRzgSzmz1wfgeJjoKOdYOpaCmQzf+b6CHT7dCfYCxMdFzVDt984tRvfWBcGgTQQx4GoEZI92Yvx+EHGjhgEshpkFxyJzgyCQGWAQJlBZQQaDt8cDvVXN69cKQtBdoFAmUElBBpOJvRHd3XW82dCICXOCsTkmfC/equznz8TAilpRyCRnCxPIHJnIl6aqpSNILtAoKygQoEmMYEyhtIQyAkcFYirM5GvDVXKRpBdIFBWUL0CzUtF1RJkFwiUFVROIM/TEqim/JkQSImN3+6sclHlxkCe1hiorvyZEEiJowJRE+R52AtzH1cFYgZ5JseBKkVBIH1aEUjmqM8/Eu15Rkeiq0RBIH0cFkjjXFj6+kMIVDMOC1T9bHyt+TMhkBJnBfKqC1Rv/kwIpMRdgXxcDwSBMooqIZAHgSBQZlFlBKJ3COQ+jgrkVRUo6/4vCFQzbQgUPKowTyD+Xl6gBvJnQiAlbgrkVRSoifyZEEiJowKJd4yBmuJkMNg+uftcY0knBfIgEKcxgQ7v/vfW9s3ehsaibgok3yFQM1xtbbM//vkbz6ov66JAXiWB8vNvQKAS9E6goKQyAjWWP7PHAvkn1IVdbY00Fi3522X2NkSbAjWXP7PPAvnnA8ZIZ8kWBAr8ySrUq9QCFa+vySC79Gg3vlGBfAgkaHAMRG91joEaFMiDQAFOCqSXUjI3H2ZhssxVKL9mznJe9LEgyea82nrtUvM25TQj0MkgoMbjQM21QLQPX64Fajh/Zv9bIC3cE8gvKVApfyBQ3bgmkFdaIIyB7HGxybuwPgyivXhJEKgZbvZGN3vbeh2ZYwJ5EChGk2Ogw5F/rnM6vnmBQn+UAq2UlCnQvOzqIFAZSKCTja4cB8oTyCsn0Lz06iBQKQ65PVoXBDkm0GpJGQJVyL8KgUrBBkH+4eDOvsaiTgnklROowuogUN24JVCiUhCoGdgumPayEMhqkF3W6Uj0xIJAXgmBouPPEMgeetfTc5wSKFmptECx8xcQyBpXW4PWj0SXFijyJ1moVyxQ5fyrEKhuXBIoVSmMgdynKYEWQVGZAnkQKAkEiighULpSEMh9nBHIKxIoef0PBHKCBgTiyxYLpKhUXKDU9WMQyAlcEcgrEEgz/yoEKiTYh3d3N76cQKpKYQzUECekTrsXlJUVKOZPvFAPAilw8raeBK4IpKwUBGqGvgukvv8CAtlDdmEjjUXdEMjLEyjj/h0IZBGeXEHrlLwjAqkrxQUyyr8KgerGCYG8PIGyK1UGCFQzbgiUUakVgRYZQflAoFLUnmSzVoGSDRAEkvQoyaYtgeL+RAJlVWoSH/9AoNpoIEdinQKlGqCwpHvxiRCoNrouUFal5ujCGsKBJJv6AqUbIIyBJOuUZNNAoOxKQaB2uH48fviSf3oxHo/fOY5NSNG6QIoGCAJJWhLo9umu/+Jd/vFoNzEhRfsCqSvF978gUDMkRj/XXxz7lx8ds0+3Xx+sTkjjqEBi/x0CNcTJypmwy49f+tefkzqs6xqPd2MTGHo5SQuztOYkVOXLPhKfwwytwQzPSy8Q5l9dKfRRQRUbpont2mQXdjgIs3O8fhj4cvnhAbVC0YQ09bZAk2C2bD+YP4nlVA0QxkCShsdAh/I40EqDQ+OgxIQVWhZINYSGQAENt0DBccTEkOdot70xULFAuZWCQA0R67982unakTtd1HfdfnMcTUjTpkDqBmgOgQLaSu8iDvtQm/NiPH5w4Ld3HKhQoPQi8fyZEKgZXEgwpSWQogFayZ8JgZrB3QRTRQIVVAoCNYSzCabyBVLvgvkQKAAJphICLZcrQVn+qCsFgZykRYFSDVB4/SEEEkCgfIESwQX5MyFQjbh6UX2eQMkGqCh/JgSqD2cvqs8VqGKlIFBtuHtNNAQyAgLlCJS5D59VKQhUH85eVJ8nUDwucf87BBLgovpVgehyxCBopQEqlT8TAjlJawLFosrlz4RATtKSQHkjIAgU0JhAfBStdSajNYGqVwoC1cfhBiUpO3H9OFAkUH4DBIEkDe7G01FE53fjYwKFEcr8YxBI0OhxoFGHBIoaoAr5MyFQbdzsjc7v7FNHVp12BArmV8mfCYHq42JzsOEfun4yld+VSkEFIyAIFNDP3fh05svKAmlVCgI5CQSyGmSXfuaJNhZI9mBZ+Z+zKgWB6qPRTPXmAvFZOf5AIEk/n5WhI9Bs9pPZTAokGqA8fyCQBAIJgWazxYL9+fRTXlThCAgCBTTWhZ03+bywygJ9tlhwgX71qxkLKtyHz6oUBKqHxp9YWFWg2ZehQIsZE0i3UhDISZoTiPnDBKIGKHf8k1kpCOQktQs0W8QEWszK+AOBJE0JdLE5WEkQVIWGBXrPK+EPBJI0JNAhd+dis9y5VL2UkrEkm+l0mtlJNtnUTx790yPGlPPoPb3VE0iyWRPB3nube2HD4ZvDYV4LNI2hWSm0QPVwszeSn7TubbYi0HAyYX++m14wEkh0YSU1gkCChnbjg4antQOJ359wgd4epuYEe2FTKdB7tL5iiyCQYE0EGv5YCjRJGRQKJAbRf/FetL48jSCQYD26sAkT6E+lQKl59PIZa4AWM+bPB+8l15dhkaJS/Gxa9ZpDoGLaHkQPJ6FAqSZInAtj/pBAM7YPr1xfSqNUkDybtqIQBLJFsBs/0lnYkkCelycQtR+ffspPo2auL25RMmgmT4bQoexqNYdAZeAHErVuK7QokJcpEG9XFsullyuQQNmncXUW8rVazSFQ3dgZA3lE1hiIq/ABE6js+pIWQSCHsbAX9r2/ZAIN2V/1Xhi3YL4QDVCFbRXTKCZQZBAEcgJzgU7PvvdXJNDEUx8Hmp7R+dOFaICqbquYRRDIScwFWi6XfywESl/qMyEFxDXRnpZAxGwBgdzFVKAlwfyhc2Fpg0ggsaxsgPQEQhfmLmYCcX18NoAWl3MoBJpKgTwIVJ2+CyT0ITmWUqCkQRPmz1wItKy0vhWwF+Yw+gIF+lADtFyKC8qSBk2YP+LRqBBIgz4LFOrDrVlIgZIGTadz+WzdpYFAOBLtMHoCxfSRAqUyt3D4gUBzgXAuzF20BIrrw4fQizAF9EoTNA0E8gwFwtl4Z9EQaEUfkuOMCTQJcojHDZoGtzZ7vqlAuB7IUSoLtEz5IwUKHkYYGTQNBIoaIAhUhR4KlNSH+8IFCtuYcBg0nwbJFaIGCAJVoXcCcX0SpzJCgfxlNIWYTwOBPAikR38EOv2DH7Y+qwJ5MYESBk2DC8o8HwJp0RuB/ufs9DTsvJIC+YFAr+I79mIXbBJ8g0A69EWg02/PYmOfFYG8FYEig+Qu/ER+gUBa9Eug4FtCID8SaKUTmwaxHgTSpS8C8S4s/BIXyFsVKBhHz31vGglEA3AIpENvBBKDaMmqQPQaE4h7Qvk3pkGsB4G06Y9AWdcDJQUKd+WnU0/G0k4a82cRFqVbKQjkJEYCeWmBpEFTcmsyfHMCgQxYA4H4W0wgaRCNgOg66eHQg0D69F0gTyHQXAjEwiYepVxgLxBIl7YEun48fviSf7r85Xi86/svxuPxO8fKWDOBxHtMoDlvgqgBEjeK0V8IpEtLAt0+3fVfvEufrj8/8C8/PPCPdjODS/0sj5QCeWmBaP+LGUQNEL/PZ0it0I8hkCYtCXT9xbF/+RE1OK9Jo6Pd268PMoONBJIf4l0YYykaoAkZxASafB8CadKSQJcfv+Rtj4B9Yl0a78k4OgklHymTbHqe/PAtC4gl2ZxO2ct33yY8evmTV6+WS/MUmUiy2RSvH8YEun26w3uxrFZIvwXyslqgKY2jJ7wJohfWhbFeDS2QBg60QNePd+TUjHGQiUDBFCHQXBY1nfJd+UigMwikSetjILYXFmpjWyAvIdA8KGoqDgZNAoEmEEiX1vbCduRemPSH+rTbbwx249UChVNIoHtBUfwsqujE6EDicOJDIF3aPQ7EGiE6/kPDZ/b+IGNHTFcgLyFQOAbiZ1HlpWd0KsOHQNr05ki0UqBoSlwgmVRMnhOTF9VDID3WUiA5DQJZoMcCxXsw/78igcLcmLHrpyGQLr0WKJowj1qgWG7VmEAkEwTSoL8CxRugeawLi/wRTRAEMqLPAsVnhwKtPLAgvIcMAumyfgKtLLUiUKX1QSBBbwXy1AIlnruzXEIgM3oskPwsnn8aCpRYDAIZ0leBwgZIPj9XCpR68JdMxACBdOmjQPR01IQ/oUCp5YQ5EEiXHgpET0dNjIACgVQPsOTmrCQUgkAV6J9A/Pqe1FNVPpv9ZPY3/lRRFHcHAunSO4HERWJ0oXPMoNnsy8Vs8ddTlUATkgcC6dI3gSbRlfLDe8G82WJBAk2ni0/SC058CGRA3wTi/kz4nRb3giaI0n9zgRaLR7PUgjxzoiWBtIIgUN3oCXRvkhBomiWQD4H06adA8lXM4c8fIIHY26NFyqBkUnIIVIm+CRTdqhM+HVUKNM0W6BQCadM3gfyYQHKOEEg81TRDoLPlaWwKBKpA7wTiBn0n5g8XKHgsrlogP57dDAJVon8CMYPuDeNHgWbCn1mOQPHzaBCoEj0UyP8OPR01Novtf02/FM/yUu+FQSB9+ihQIs0v774gUE30XyAx/JECKY9E+xBIn94LNKUz8OJc2GI2U50LoxcIpEvfBBLX/4QCTafyCo7PxNMEIZBteiaQvH4sECj0h18PpC4KAhnRL4GC6w+lQNPoAjIIVBP9EiiASzGN+QOB6qK/Aq34A4HqorcCTVevf4ZANeGkQDoZSR/NV7K0Tnke1ohvMzOovi1m95EmtpWTAiUo9UN8EG9FptPk/RdogWqiLwLN411Y2h8IVBd9ESg+BkrrA4Fqo38CUfMzSc2GQDXRE4Fms7+dfcY/8e4LAjVGHwSaz2aLxSeLL+lk1zR6lPcK2QLJ2RXWZzkIAtVNwc8yFxdqLL4UVx7SJAjUGN0XSPjDBQr3vtIC+RCoHrovkB8KRBc+i0kQqDG6L5DwZ/GJuPJQGASBGqM3AskbdyBQw3RbILr+JxSIv0Gghum0QPz6saALW0AgCKQm62cR1x9CoKrrs0qXBZLMYgJhL6xpIBAHAunSA4H8WShQcN+pSqDcoiCQLl0VaB7/Is6FLWbp+5bLFEVAIF06KtA88Z3OxhfrA4Hs002Bkv74dD2QXlECCKRLNwVSAIFKr88qEIgDgXSBQBwIpEv3BFKMfwgIVHp9VumcQBn+QKDy67NK1wTK8gcClV+fVbomUCYQqPT6rAKBWg+CQHUDgeyuzypdEihz/BMPKleUS0EQqG7kz5Lrj5vbyslK2aU7AuX74+a2crJSdumOQDaCIJB12hLo+vH44cv4p2hCiu5uKycrZZeWBLp9uuu/eDf2KZqQprvbyslK2aUlga6/OPYvPzqOPkUT0rwqGv+IoDJAINu0JNDlxy/9688Pok/RBEYyWeS8jQyVPaCJLdmSQK8fBr7IT9GENCXaH0f/sztZKbs42QIl6O62crJSdunGGKgETm4rJytll9b2wnbCvbAdsRe2g72whtZnlXaPA1Gbk38ciMY/3d1WTlbKLo4fiebj5+5uKycrZRe3BRL7X93dVk5Wyi5uCyTo7rZyslJ2gUCtB0GguunutnKyUnZxV6Do+HN3t5WTlbKLswLFzl90d1s5WSm7uCpQ/PxXd7eVk5Wyi6sCxenutnKyUnbpgkDAYSAQMAICASMgEDACAgEjIBAwAgIBIyAQMMJZgarculq6qMtfjse7vv9iPB6/o77+umxJsggLlaKSqFbalfLDi8mNfykNXBWo0q2rZYui2z4uPzzwj3ZNKyWLsFEpgm5q0q0UW1qKZ/xL6eCqQJVu2yhb1Gv6WY92b79W3z5UoSRZhI1K+UJs7Ur5Rw9+Iwoy/qV0cFWgSjeOlS2KYJ9YE897MoOSZBGWKkXthXal/LALM/6ldHBVoEq3rpYtyhd3EVEvpvUfPipJFmGnUvxdu1J+KJDxL6WDqwLV1AJdP96RU3WGHIk6HO3aqdTrcMirOQ5CC5SmljEQ2wsLt5DOtkrU4WjXzhjoKJDaUCCMgWJUunW1bFHSH/off/uNxi8clSSLsFEp2XFpV8oPBTL+pXRwVaDSt65WKSp2yOWBVhMfVUoWYaFSQXejXSkhkJVfSgNnBQLdAAIBIyAQMAICASMgEDACAgEjIBAwYk0FutkbEHf2FfPO33h28YNoxv/+R2p2ZrHx5eLf2bv4kyqt86ytQCN6O1HJsGpI0gktgcKPqdI6z3oLdLW1nZ4Hgaqw9gJd3P+XwRvPqEsjMa62Bne+El0YTdrwLzYHg5GfmE2LXvzgq8Hg7nM/Wn4jmsgXY8uFQbIL+zWVdsgC/ZONNv/5FllvgQ6ZK5sb9JW9nNx9frU1YpJwgWgSNVDCpdXZtOjFJmlDhsnlxZe7z4MFqX8MvodjICqNmrCbPUXT10nWViA+iGab8mJzW3ZLbKvz9xMuUGz8m5rNp9NyFBcuT4NvOfH/nvvRzLg9VBrX8n52P9gt1lagkfzERTnhOg1GJ7z7uU8CBUMdmp+cHS5HXSC9n/MZzI/7z+TA6pzv4wXfVwSi7qs3PRgEEpuUBPDlu0KgxOxwuSyBrrbu7Me/rwp0cf93venBIJAQQB4QCruiRBeWmM2n897p/rNo+eD4EdlHQrGJwfdVgW72/qE3PRgEkpuUbXG2wa+2NuKD6GA8nJzNlwsG0WL51UE0CXWxyQRKDqLFcYOTQW96MAgkWhoaVN/ZV+zGsz21wUZytljuK7nnHiy/EU1kCw3u/Ct1XWGQbH4O+dfN3vRg6yqQOSaHBPuzDwaBtDER6GRkrx5tA4E00ReIBkZWq9IqEAgYAYGAERAIGAGBgBEQCBgBgYAREAgYAYGAERAIGAGBgBEQCBgBgYAREAgYAYGAERAIGAGBgBEQCBgBgYAREAgYAYGAERAIGAGBgBEQCBgBgYAREAgYAYGAERAIGAGBgBHdF4gnMOxPvp2u0XWBbvZ42rnByEZhPLvzIJ1D9eZJhUwcJ8Jnyn6nmQbokCfppJeNICGjfmF103WBZMbCk8oZU05PT1PT+EYKcmPGyBJoOBymplFNKJ90yW0+m83SRYzY37+nl1FUBASqhShVXTJlfJDdUqaOD1mmiObxjcRsoXdqjbZFUrt9NomnSZR4acIirn76jBf0n1uDN/79/i+CMigh9Q9/FntIwjRFrBo/en7z5Nf0wmryC9EkUnnPREFu0XGBYg+7WE0ZHwgkU2FGFArENh97v3p/n75SRvnzu79/8m+RqPkC8fyslIieWqDNEf9+OKK80KuJEfMEYhJe/fz3//yMvcsiZHMmCnKLjgskRNnkSb1XUsaHAm2rk4mdnp2dpfowMQbi24u+0gbkn26e/NlIsfLhZDJJ9mHnYgMfbsttLl0Mi0owWywWqT6MWp63qIi3fFmE+CMLKv5VmqTjAgUtUJCCOcz4HSVozngmT+YYSLQePNEqE/FHokH585+rxliKMZAQSLZAUqCtKGt9CtUYyD/ZPmEN3+hklBBoK+sRZy3ScYGCMVB1gVSIbcxbD/lAi6AF2i+bFzMYAz2LCfTTYE+q7L/qfOO3rAN967f7CYFca32IjgsUPvokECiRMj7IJ1+uMPFkgvf3g41P6cbJo9892S+9J08Viu2FyaHLedgvluHq71jDd/Pkh89WBZIFlS2lGbouED2xiY6asA0UTxlPm/Bm745iEJ1H/DjQyWDwRz/bDvfCylt4Lo4D3eyxvTBhAC+jSgskakzPFYsEogNeoiC36LxAfIMNwqFykF+eXPjH9/fD1PGgJrovUC79e8Ska0AgYAQEAkb0XCBQNxAIGAGBgBEQCBgBgYAREAgYAYGAERAIGAGBgBEQCBgBgYAREAgYAYGAERAIGAGBgBEQCBgBgYAR/w8rxAKZ2IB3rwAAAABJRU5ErkJggg==" /><!-- --></p>
+<p>Four quantile bins put about a quarter of each group in each bin,
+which for the 26 records of the Black group means six or seven. Four
+equal-width bins leave that group two bins, both below a predicted risk
+of 0.5. The Wilson intervals show how little one bin of this cohort
+carries: in the Black group each spans at least 0.48 of the scale and
+three of the four span more than half of it, against a widest span of
+0.36 in the White group, whose bins hold 24 records each.</p>
+</div>
+<div id="thresholds-chosen-on-one-half-judged-on-the-other" class="section level2">
+<h2>Thresholds chosen on one half, judged on the other</h2>
+<p><code>threshold_optimize()</code> searches a grid of thresholds for
+the one that brings each group closest to a pooled target. Choosing and
+judging thresholds on the same records overstates how well they work,
+and so does choosing them on risks from a model that was fitted with the
+records they are then judged on. The cross-validated risks above are of
+that kind: the model that scored a record in folds 1 to 5 was fitted
+with all of folds 6 to 10. So folds 1 to 5 form a development half and
+folds 6 to 10 a held-out half, and the held-out half plays no part in
+the model or in the search. The search runs on risks from 5-fold
+cross-validation within the development half.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>dev <span class="ot">&lt;-</span> folds <span class="sc">&lt;=</span> <span class="dv">5</span></span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>bw_dev <span class="ot">&lt;-</span> bw[dev, ]</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>risk_dev <span class="ot">&lt;-</span> <span class="fu">numeric</span>(<span class="fu">nrow</span>(bw_dev))</span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a><span class="cf">for</span> (f <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>) {</span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>  in_f <span class="ot">&lt;-</span> folds[dev] <span class="sc">==</span> f</span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>  fit <span class="ot">&lt;-</span> <span class="fu">glm</span>(form, <span class="at">family =</span> binomial, <span class="at">data =</span> bw_dev[<span class="sc">!</span>in_f, ])</span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a>  risk_dev[in_f] <span class="ot">&lt;-</span> <span class="fu">predict</span>(fit, <span class="at">newdata =</span> bw_dev[in_f, ],</span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a>                            <span class="at">type =</span> <span class="st">&quot;response&quot;</span>)</span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a>}</span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a>mit <span class="ot">&lt;-</span> <span class="fu">threshold_optimize</span>(</span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a>  <span class="fu">fairness_data</span>(risk_dev, bw_dev<span class="sc">$</span>low, bw_dev<span class="sc">$</span>race, <span class="at">threshold =</span> <span class="fl">0.3</span>)</span>
+<span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a>)</span>
+<span id="cb13-13"><a href="#cb13-13" tabindex="-1"></a>mit<span class="sc">$</span>thresholds</span>
+<span id="cb13-14"><a href="#cb13-14" tabindex="-1"></a><span class="co">#&gt; Black Other White </span></span>
+<span id="cb13-15"><a href="#cb13-15" tabindex="-1"></a><span class="co">#&gt;  0.38  0.25  0.30</span></span></code></pre></div>
+<p>The search raises the threshold of the Black group from 0.3 to 0.38,
+lowers that of the Other group to 0.25, and leaves the White group at
+0.3. The held-out records are scored by one model fitted on the whole
+development half, and passing the thresholds to
+<code>fairness_data()</code> evaluates them on those records.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>fit_dev <span class="ot">&lt;-</span> <span class="fu">glm</span>(form, <span class="at">family =</span> binomial, <span class="at">data =</span> bw_dev)</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>risk_held <span class="ot">&lt;-</span> <span class="fu">predict</span>(fit_dev, <span class="at">newdata =</span> bw[<span class="sc">!</span>dev, ], <span class="at">type =</span> <span class="st">&quot;response&quot;</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>at_one <span class="ot">&lt;-</span> <span class="fu">fairness_data</span>(risk_held, bw<span class="sc">$</span>low[<span class="sc">!</span>dev], bw<span class="sc">$</span>race[<span class="sc">!</span>dev],</span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>                        <span class="at">threshold =</span> <span class="fl">0.3</span>)</span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a>by_group <span class="ot">&lt;-</span> <span class="fu">fairness_data</span>(risk_held, bw<span class="sc">$</span>low[<span class="sc">!</span>dev], bw<span class="sc">$</span>race[<span class="sc">!</span>dev],</span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a>                          <span class="at">threshold =</span> mit<span class="sc">$</span>thresholds)</span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a></span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a>rates <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a>  m <span class="ot">&lt;-</span> <span class="fu">fairness_metrics</span>(x, <span class="at">metrics =</span> <span class="fu">c</span>(<span class="st">&quot;selection_rate&quot;</span>, <span class="st">&quot;tpr&quot;</span>, <span class="st">&quot;fpr&quot;</span>))</span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a>  <span class="fu">as.data.frame</span>(m)[, <span class="fu">c</span>(<span class="st">&quot;group&quot;</span>, <span class="st">&quot;metric&quot;</span>, <span class="st">&quot;value&quot;</span>, <span class="st">&quot;ratio&quot;</span>)]</span>
+<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a>}</span>
+<span id="cb14-13"><a href="#cb14-13" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">rates</span>(at_one), <span class="at">digits =</span> <span class="dv">3</span>)</span>
+<span id="cb14-14"><a href="#cb14-14" tabindex="-1"></a><span class="co">#&gt;   group         metric value ratio</span></span>
+<span id="cb14-15"><a href="#cb14-15" tabindex="-1"></a><span class="co">#&gt; 1 Black selection_rate 0.545 1.000</span></span>
+<span id="cb14-16"><a href="#cb14-16" tabindex="-1"></a><span class="co">#&gt; 2 Black            tpr 0.500 1.000</span></span>
+<span id="cb14-17"><a href="#cb14-17" tabindex="-1"></a><span class="co">#&gt; 3 Black            fpr 0.571 1.000</span></span>
+<span id="cb14-18"><a href="#cb14-18" tabindex="-1"></a><span class="co">#&gt; 4 Other selection_rate 0.265 0.485</span></span>
+<span id="cb14-19"><a href="#cb14-19" tabindex="-1"></a><span class="co">#&gt; 5 Other            tpr 0.250 0.500</span></span>
+<span id="cb14-20"><a href="#cb14-20" tabindex="-1"></a><span class="co">#&gt; 6 Other            fpr 0.273 0.477</span></span>
+<span id="cb14-21"><a href="#cb14-21" tabindex="-1"></a><span class="co">#&gt; 7 White selection_rate 0.388 0.711</span></span>
+<span id="cb14-22"><a href="#cb14-22" tabindex="-1"></a><span class="co">#&gt; 8 White            tpr 0.500 1.000</span></span>
+<span id="cb14-23"><a href="#cb14-23" tabindex="-1"></a><span class="co">#&gt; 9 White            fpr 0.343 0.600</span></span>
+<span id="cb14-24"><a href="#cb14-24" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">rates</span>(by_group), <span class="at">digits =</span> <span class="dv">3</span>)</span>
+<span id="cb14-25"><a href="#cb14-25" tabindex="-1"></a><span class="co">#&gt;   group         metric value ratio</span></span>
+<span id="cb14-26"><a href="#cb14-26" tabindex="-1"></a><span class="co">#&gt; 1 Black selection_rate 0.364 0.589</span></span>
+<span id="cb14-27"><a href="#cb14-27" tabindex="-1"></a><span class="co">#&gt; 2 Black            tpr 0.500 0.750</span></span>
+<span id="cb14-28"><a href="#cb14-28" tabindex="-1"></a><span class="co">#&gt; 3 Black            fpr 0.286 0.484</span></span>
+<span id="cb14-29"><a href="#cb14-29" tabindex="-1"></a><span class="co">#&gt; 4 Other selection_rate 0.618 1.000</span></span>
+<span id="cb14-30"><a href="#cb14-30" tabindex="-1"></a><span class="co">#&gt; 5 Other            tpr 0.667 1.000</span></span>
+<span id="cb14-31"><a href="#cb14-31" tabindex="-1"></a><span class="co">#&gt; 6 Other            fpr 0.591 1.000</span></span>
+<span id="cb14-32"><a href="#cb14-32" tabindex="-1"></a><span class="co">#&gt; 7 White selection_rate 0.388 0.628</span></span>
+<span id="cb14-33"><a href="#cb14-33" tabindex="-1"></a><span class="co">#&gt; 8 White            tpr 0.500 0.750</span></span>
+<span id="cb14-34"><a href="#cb14-34" tabindex="-1"></a><span class="co">#&gt; 9 White            fpr 0.343 0.580</span></span></code></pre></div>
+<p>At the one threshold of 0.3 the Black group has the highest selection
+rate on these 94 records, 0.545, and is the reference; the Other group
+has the lowest, 0.265. At the group-specific thresholds the order is
+reversed. The Other group is selected most often, at 0.618, and becomes
+the reference, and the Black group least often, at 0.364. The ratios in
+the two tables are therefore to different groups.</p>
+<p>The search aims at the TPR and the FPR pooled over all groups at 0.3.
+On the held-out half these are 0.4 and 0.344. The higher threshold
+brings the Black group closer to them: its FPR falls from 0.571 to 0.286
+and its TPR stays at 0.5. The lower threshold carries the Other group
+past them: its TPR rises from 0.25 to 0.667 and its FPR from 0.273 to
+0.591. On the development half the same change moved that group’s FPR
+only from 0.2 to 0.35 and left its TPR as it was. Twelve of the 34
+held-out risks of the Other group lie from 0.25 up to 0.3, against 3 of
+its 33 development risks. Summed over the two rates, the gap between the
+Black group and the pooled rates falls from 0.33 to 0.16, and that of
+the Other group grows from 0.22 to 0.51. On the development half both
+gaps fell, which is what the search was asked to do.</p>
+<p>Thresholds chosen on 95 records follow the chance features of those
+records, which is why they have to be judged on others. The same holds
+for a model fitted on them. All four mothers with hypertension in the
+development half had a low-birth-weight baby, so the model fitted there
+gives every mother with hypertension a risk close to 1; five of the
+eight in the held-out half did not have one. A threshold which differs
+by group also means treating two people with the same predicted risk
+differently because of the attribute they were grouped by. That is a
+legal and ethical question as much as a statistical one, and better
+numbers would not answer it.</p>
+</div>
+<div id="what-this-does-not-settle" class="section level2">
+<h2>What this does not settle</h2>
+<p>The audit measures how the fitted risks behave across three recorded
+groups in one hospital’s 189 births; it does not establish why the
+calibration differs, whether the groups are comparable in anything other
+than the five predictors, or what decision the risks should feed
+into.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

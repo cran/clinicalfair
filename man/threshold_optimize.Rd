@@ -2,7 +2,7 @@
 % Please edit documentation in R/mitigation.R
 \name{threshold_optimize}
 \alias{threshold_optimize}
-\title{Optimize thresholds for fairness}
+\title{Search group-specific thresholds for fairness}
 \usage{
 threshold_optimize(
   data,
@@ -14,37 +14,96 @@ threshold_optimize(
 \arguments{
 \item{data}{A \link{fairness_data} object.}
 
-\item{objective}{\code{"equalized_odds"} (default): minimize TPR/FPR
-disparity across all groups. \code{"demographic_parity"}: equalize
-selection rates.}
+\item{objective}{The target the search aims at.
+\code{"equalized_odds"} (default): the TPR and the FPR pooled over all
+groups at the thresholds the \code{fairness_data} object carries. The
+cost of a candidate threshold for a group is the sum of the
+absolute differences between its own TPR and FPR at that candidate
+and those two numbers. \code{"demographic_parity"}: the selection rate
+of all records at the thresholds the \code{fairness_data} object
+carries. The cost is the absolute difference between the group's
+selection rate at the candidate and that rate.}
 
-\item{min_accuracy}{Minimum acceptable overall accuracy. Default 0.5.}
+\item{min_accuracy}{Minimum acceptable overall accuracy, between 0
+and 1. Default 0.5. It is checked once the thresholds have been
+chosen and does not steer the search.}
 
-\item{grid_resolution}{Step size for the threshold grid search.
-Default 0.01 (99 candidate thresholds). Smaller values give
-finer-grained optimization at modest computational cost.}
+\item{grid_resolution}{Step of the grid of candidate thresholds,
+above 0 and at most 0.5. The candidates are
+\code{seq(grid_resolution, 1 - grid_resolution, by = grid_resolution)}
+rounded to ten decimal places, which with the default of 0.01 is
+0.01, 0.02, ..., 0.99, that is 99 values. The rounding makes each
+candidate the decimal it prints as; \code{seq()} alone returns values
+that differ from it in the last bits. A smaller step gives a finer
+grid, at a cost in time proportional to the number of candidates.}
 }
 \value{
 A \code{fairness_mitigation} object (list) with:
-\verb{$thresholds} (named numeric, one per group),
+\verb{$thresholds} (named numeric, one per group, which
+\code{\link[=fairness_data]{fairness_data()}} takes as its \code{threshold} argument),
 \verb{$before} and \verb{$after} (fairness_metrics objects),
-\verb{$accuracy_before} and \verb{$accuracy_after}.
+\verb{$accuracy_before} and \verb{$accuracy_after},
+\verb{$status}, \verb{$min_accuracy} and \verb{$not_estimable}.
+
+\verb{$status} is one of
+\itemize{
+\item \code{"optimized"}: the thresholds found meet \code{min_accuracy};
+\item \code{"reverted"}: they do not, but the threshold the
+\code{fairness_data} object already carried does, so that one is
+returned instead, for every group or per group as it was given;
+\item \code{"below_min_accuracy"}: neither meets \code{min_accuracy}.
+\verb{$thresholds} and \verb{$accuracy_after} are then \code{NA} and \verb{$after} is
+\code{NULL}. Only these two candidates are compared, so other
+thresholds that meet \code{min_accuracy} may exist.
+}
+
+\verb{$not_estimable} is a tibble (\code{group}, \code{metric}, \code{reason}) of the
+rates that could not be used in an equalized-odds search. It has
+no rows when every group has both outcome classes.
 }
 \description{
-Finds group-specific decision thresholds that maximize accuracy
-subject to a fairness constraint, or minimize disparity subject
-to a minimum accuracy constraint.
+Searches a grid of candidate decision thresholds and gives every
+group the candidate that comes closest to a common target, then
+checks the result against a minimum overall accuracy.
 }
 \details{
-This implements post-processing threshold adjustment, the simplest
-and most transparent mitigation strategy. Each group receives its
-own threshold to equalize the chosen fairness criterion.
+This is post-processing: the predictions stay as they are and only
+the thresholds change. The search is a grid search over thresholds
+for each group: the cost of every candidate threshold is computed for
+a group and the candidate with the lowest cost is taken, group by
+group. No threshold outside the grid is tried, so a threshold the
+\code{fairness_data} object carries is among the candidates only when
+some multiple of \code{grid_resolution}, rounded to ten decimal places,
+equals it. For a step of ten decimal places or fewer, such as the
+default, that is when \code{grid_resolution} divides it. A threshold
+between two candidates may do better than either. When several
+candidates have the same lowest cost, the lowest of them is used.
 
-For \code{"equalized_odds"}, the algorithm computes a pooled target
-TPR and FPR across all groups at the original threshold, then
-optimizes every group (including the reference) to match the
-pooled target. This avoids the asymmetry of fixing the reference
-group threshold while only adjusting others.
+For \code{"equalized_odds"}, the target TPR and FPR are pooled across all
+groups at the thresholds the \code{fairness_data} object carries, one for
+every group or one for each group, and every group, the reference
+group included, is moved toward that target. This avoids the
+asymmetry of fixing the reference group threshold while only
+adjusting others. A group with no positive records has no TPR, and a
+group with no negative records has no FPR. Such a rate is left out
+of that group's cost instead of being counted as zero, with a
+warning, and is listed in \verb{$not_estimable}. A group holds at least
+one record and therefore at least one of the two rates.
+
+The search is not the equalized-odds post-processing of Hardt, Price
+and Srebro (2016), which is cited for the definition of equalized
+odds only. Their method chooses for each group a threshold, or a
+random choice between two thresholds, such that the true and false
+positive rates are the same in every group, at the lowest expected
+loss. Here every group gets the one threshold from the grid whose
+rates come closest to the pooled rates: the rates need not become
+equal, no classification loss is minimized, and accuracy is checked
+only after the thresholds have been chosen.
+
+The thresholds are chosen and evaluated on the same records, so
+\verb{$after} and \verb{$accuracy_after} are optimistic. Give \verb{$thresholds} to
+\code{\link[=fairness_data]{fairness_data()}} with records the search did not see before relying
+on them, and read the caution there on treating groups differently.
 
 For clinical applications, group-specific thresholds are
 interpretable and auditable, unlike in-processing methods that
@@ -60,5 +119,9 @@ mit
 }
 \references{
 Hardt M, Price E, Srebro N (2016). Equality of Opportunity in
-Supervised Learning. \emph{NeurIPS}.
+Supervised Learning. \emph{NeurIPS}. \doi{10.48550/arXiv.1610.02413}
 }
+\concept{algorithmic fairness}
+\concept{demographic parity}
+\concept{equalized odds}
+\concept{group-specific thresholds}

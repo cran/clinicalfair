@@ -4,20 +4,138 @@
 \alias{fairness_report}
 \title{Generate a fairness summary report}
 \usage{
-fairness_report(data, metrics = NULL)
+fairness_report(
+  data,
+  metrics = NULL,
+  ci = FALSE,
+  n_boot = 2000L,
+  ci_level = 0.95,
+  adjust = c("none", "bonferroni"),
+  seed = NULL
+)
 }
 \arguments{
 \item{data}{A \link{fairness_data} object.}
 
-\item{metrics}{A \link{fairness_metrics} object. If \code{NULL}, computed
-automatically.}
+\item{metrics}{A \link{fairness_metrics} object with at least one row for
+a group other than the reference group. If \code{NULL}, computed
+automatically. If it holds the limits \code{ratio_lower} and
+\code{ratio_upper}, as returned by \code{fairness_metrics(ci = TRUE)}, the
+report classifies them in \verb{$comparisons}.}
+
+\item{ci}{Logical; if \code{TRUE} and \code{metrics} is \code{NULL}, the metrics
+are computed with bootstrap intervals and the comparisons are
+classified by them. With \code{metrics} supplied, \code{ci = TRUE} is an
+error unless it holds the limits. Default \code{FALSE}.}
+
+\item{n_boot, ci_level, adjust, seed}{Passed to \code{\link[=fairness_metrics]{fairness_metrics()}}
+when \code{metrics} is \code{NULL}. They matter only with \code{ci = TRUE}.}
 }
 \value{
 A \code{fairness_report} (list) with \verb{$summary}, \verb{$flags},
-\verb{$recommendation}.
+\verb{$recommendation}, \verb{$reference_group} and \verb{$not_assessed}, and
+with \verb{$comparisons} when the metrics hold intervals.
+
+\verb{$flags} holds the comparisons whose ratio to the reference group
+is outside \eqn{[0.8, 1.25]}, with or without intervals. For
+selection rate the recommendation says how many of these ratios
+are below 0.8 and how many above 1.25; for the other metrics, how
+many are outside the band. It then says, for each kind of metric
+flagged, what the metric depends on and where to look next (see
+Details).
+
+With intervals, \verb{$comparisons} (\code{group}, \code{metric}, \code{ratio},
+\code{ratio_lower}, \code{ratio_upper}, \code{classification}, \code{reason}) holds
+every comparison that has a ratio, classified by its limits:
+\itemize{
+\item \code{"outside"}: the whole interval is below 0.8 or above 1.25;
+\item \code{"within"}: the whole interval lies in \eqn{[0.8, 1.25]};
+\item \code{"inconclusive"}: the interval crosses a band limit, so the data
+do not settle on which side of it the ratio is.
+}
+
+A ratio without limits has \code{classification} \code{NA}, and \code{reason}
+says why: the \code{ci_reason} of \code{\link[=fairness_metrics]{fairness_metrics()}} when it gives
+one, otherwise "ratio has no interval". The classification does
+not change \verb{$flags}: a flagged ratio can be inconclusive, and the
+recommendation adds how many intervals fall in each class.
+
+\verb{$not_assessed} (\code{group}, \code{metric}, \code{reason}) holds the
+comparisons with no ratio: the metric is not estimable in one or
+both of the two groups, or the reference value is zero (for net
+benefit, zero or negative). When the group's value is zero too,
+the reason is "both values are zero". These comparisons are
+neither flagged nor cleared, and the recommendation says how many
+there are.
 }
 \description{
-Generate a fairness summary report
+Screens the ratio of each group's metric to the reference group
+against the band \eqn{[0.8, 1.25]} and flags the ratios outside it.
+With intervals each comparison is also classified by where the whole
+interval of its ratio lies; the flags stay those of the ratios.
+}
+\details{
+The report is a screen of ratios. When nothing is flagged it says
+that no ratio is outside the band, which is not a statement that
+the model is fair: differences that leave the ratios inside the
+band, and calibration (see \code{\link[=calibration_metrics]{calibration_metrics()}}), are not
+covered.
+
+A ratio or interval limit within a relative tolerance of
+\code{sqrt(.Machine$double.eps)} of 0.8 or 1.25 counts as at that band
+limit, and so as inside the band, because a ratio that equals a band
+limit, such as that of 4/7 to 5/7, can be computed as slightly
+outside it.
+
+The band is a screening convention. For selection rates its lower
+limit comes from the four-fifths rule of the Uniform Guidelines on
+Employee Selection Procedures (1978) of the United States, 29 CFR
+1607.4(D), which compares the rate of each group with the highest
+rate of the groups. The band applies the rule only when the
+reference group has the highest selection rate, as it has by
+default. Against a reference group named in \code{\link[=fairness_data]{fairness_data()}}, a
+group whose rate is below four-fifths of the highest rate may not be
+flagged: with selection rates of 0.50, 0.41 and 0.33 in the groups
+A, B and C and the reference group B, the ratios are 1.220 and 0.805
+and nothing is flagged, although the rate of C is 0.66 times that of
+A. The upper limit, 1.25 = 1 / 0.8, applies the rule the other way
+round, to a reference group whose rate is below four-fifths of that
+of the group compared. For the other metrics no comparable source
+exists, and the band only marks ratios worth a closer look.
+
+The recommendation adds one sentence for each kind of metric
+flagged. Selection rate, TPR, FPR, FNR and specificity change with
+the threshold, which \code{\link[=threshold_optimize]{threshold_optimize()}} can set for each group;
+\code{\link[=calibration_metrics]{calibration_metrics()}} shows whether a group needs recalibration
+instead. PPV and NPV also depend on how common the outcome is in each
+group, and accuracy depends on it as well as on the threshold. AUC
+and the Brier score do not change with the threshold. Net benefit
+depends on discrimination, calibration, the threshold and how common
+the outcome is.
+
+A ratio is flagged whatever the size of the groups, so a flag in a
+small group may be noise and the absence of one carries little
+weight. The classification of the intervals takes the group sizes
+into account, and small groups mostly end up as inconclusive. When
+several comparisons are classified at once, \code{adjust = "bonferroni"}
+widens the intervals accordingly.
+
+Unless \code{reference_group} is named in \code{\link[=fairness_data]{fairness_data()}}, the
+reference is the group with the highest selection rate in these
+data, and the intervals do not allow for that choice. Every
+selection-rate ratio to it is then at most 1, even when the true
+ratios are all 1, and comparisons are classified as \code{"outside"}
+more often than against a reference fixed in advance. Name
+\code{reference_group} when the comparison group is known before the
+data are seen, and use \code{adjust = "bonferroni"} when many
+comparisons are classified.
+
+A percentile interval cannot express the uncertainty of a group
+whose bootstrap replicates are all equal, which happens when its
+estimate is 0 or 1: none of 7 negative records selected gives a
+false positive rate of 0 in every replicate. \code{\link[=fairness_metrics]{fairness_metrics()}}
+leaves out the limits of such a comparison, with the reason in
+\code{ci_reason}, and the comparison is not classified.
 }
 \examples{
 set.seed(42)
@@ -28,4 +146,10 @@ fd <- fairness_data(
 )
 fairness_report(fd)
 
+# With bootstrap intervals for the ratios, classified in $comparisons
+fairness_report(fd, ci = TRUE, n_boot = 1000, seed = 1)
+
 }
+\concept{algorithmic fairness}
+\concept{bootstrap confidence intervals}
+\concept{four-fifths rule}

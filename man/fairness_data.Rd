@@ -14,27 +14,92 @@ fairness_data(
 }
 \arguments{
 \item{predictions}{Numeric vector of predicted probabilities or
-risk scores (between 0 and 1).}
+risk scores (between 0 and 1). Values outside this range and
+non-finite values are an error.}
 
-\item{labels}{Binary integer vector of true outcomes (0 or 1).}
+\item{labels}{True outcomes coded 0 and 1, with 1 the event. A
+numeric, integer or logical vector. A factor or character vector
+is accepted only if its values are \code{"0"} and \code{"1"}; it is then
+converted by value, never by the order of the factor levels. Other
+values, such as \code{"no"} and \code{"yes"}, are an error.}
 
 \item{protected_attr}{Character or factor vector identifying the
 protected group membership (e.g., race, sex, age group).}
 
 \item{threshold}{Decision threshold for converting probabilities
-to binary predictions. Default 0.5.}
+to binary predictions. Either a single number between 0 and 1,
+used for every group, or a named numeric vector with one such
+number for every group, named by the group it applies to. A record
+with a prediction at or above the threshold of its own group is
+classified as positive. A group without a threshold is an error.
+Values named for groups that are not in the data are dropped with
+a message, so that thresholds chosen on records with more groups
+can be used on records that lack some of them. A single number may
+carry a name, such as the one \code{quantile()} gives, and is then used
+for every group; a single number named after a group is an error,
+because the other groups would have no threshold. Default 0.5.}
 
-\item{reference_group}{Name of the reference (privileged) group.
-If \code{NULL}, the group with the highest selection rate is used.}
+\item{reference_group}{Name of the group the other groups are
+compared with. If \code{NULL} (default), the group with the highest
+selection rate in these data is used; see Details, which advise
+naming the group instead.}
 }
 \value{
 A \code{fairness_data} object (list) with standardized components:
-\code{predictions}, \code{labels}, \code{protected}, \code{threshold}, \code{predicted_class},
-\code{reference_group}, \code{groups}, \code{n}, \code{prevalence}.
+\code{predictions}, \code{labels} (integer 0/1), \code{protected}, \code{threshold},
+\code{predicted_class}, \code{reference_group}, \code{groups}, \code{n}, \code{prevalence}.
+\code{threshold} is the single number that was given, or the named
+vector sorted into the order of \code{groups}.
 }
 \description{
 Bundles predictions, labels, and protected attributes into a
 standardized container for fairness analysis.
+}
+\details{
+\strong{Reference group.} Every \code{ratio} and \code{difference} that
+\code{\link[=fairness_metrics]{fairness_metrics()}}, \code{\link[=calibration_metrics]{calibration_metrics()}} and
+\code{\link[=fairness_report]{fairness_report()}} give is a comparison with the reference group.
+With \code{reference_group = NULL} it is chosen from the data: the
+selection rate of each group, the share of its records with a
+prediction at or above the threshold of that group, is computed, and
+the group with the highest rate is taken. When several groups share
+the highest rate, the one whose name comes first in the sorted order
+of the group names is taken. Nothing else enters the choice: not
+the size of a group, not its outcomes, and not which group is
+better or worse off.
+
+The choice therefore depends on the data and on the threshold.
+Another sample, another threshold or other records of the same
+groups can give another reference group, and with it other ratios
+and differences. The reference chosen is stored in
+\verb{$reference_group} and printed with the object. It is not
+necessarily the group that a study would call privileged: when a
+positive prediction is adverse, as a flag for a higher risk of
+re-offending is, the most-selected group is the one that carries
+the adverse decision most often. In the simulated data \code{compas_sim}
+the default reference at a threshold of 0.5 is \code{"Black"}.
+
+A ratio below 0.8 says only that the value of the metric is lower in
+the compared group than in the reference group, by more than a
+fifth. It says so in the same way whether a positive prediction is a
+benefit (an offer of treatment or of a place in a care program) or a
+harm (a flag, a denial), and whether a high value of the metric is
+good (TPR, PPV) or bad (FPR, Brier score). The package does not know
+which of these holds, and no function turns a ratio around on that
+account. Against the default reference every selection-rate ratio is
+at most 1, so a flag on selection rate is always a lower rate in the
+compared group; which of the two groups this puts at a disadvantage
+is for the reader to say. Set \code{reference_group} to the group that
+the question at hand compares the others with, decided before the
+data are seen, and state it with the results.
+
+\strong{Thresholds by group.} A threshold that differs by group means
+that two people with the same predicted risk are treated
+differently because of the protected attribute, which is a legal
+and ethical question and not only a statistical one. Thresholds
+judged on the records they were chosen from, as those of
+\code{\link[=threshold_optimize]{threshold_optimize()}} are, look better than they are; pass them
+here with records the search did not see.
 }
 \examples{
 set.seed(42)
@@ -45,4 +110,14 @@ fd <- fairness_data(
 )
 fd
 
+# A threshold for each group
+fairness_data(
+  predictions = runif(200),
+  labels = rbinom(200, 1, 0.3),
+  protected_attr = sample(c("GroupA", "GroupB"), 200, replace = TRUE),
+  threshold = c(GroupA = 0.4, GroupB = 0.6)
+)
+
 }
+\concept{algorithmic fairness}
+\concept{group fairness}

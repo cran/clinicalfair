@@ -14,9 +14,13 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height
 ## Overview
 
 clinicalfair evaluates algorithmic fairness of clinical prediction models
-across demographic subgroups. It is motivated by regulatory expectations for transparency in clinical AI evaluation.
+across demographic subgroups. From the predicted probabilities, the
+observed outcomes and the group labels it computes classification,
+discrimination and calibration metrics for each group, compares each
+group with a reference group, and searches for group-specific decision
+thresholds.
 
-## Example: COMPAS recidivism prediction
+## Example: simulated recidivism scores
 
 ```{r setup}
 library(clinicalfair)
@@ -35,12 +39,24 @@ fd <- fairness_data(
 fd
 ```
 
+Predictions must lie between 0 and 1, and labels must be coded 0 and 1
+with 1 the event. A factor or character vector is read by its values:
+`factor(c("0", "1"))` is accepted, while `c("no", "yes")` is an error
+and has to be converted first.
+
 ## Compute fairness metrics
 
 ```{r metrics}
 fm <- fairness_metrics(fd)
 fm
 ```
+
+`n` is the number of records behind each value: the group size, or the
+number of positives, negatives or positive predictions in the group,
+depending on the metric. When it is zero, as for the TPR of a group
+with no positive record, the value is `NA` with
+`status = "not_estimable"`. It is never reported as zero, and
+`fairness_report()` lists the comparison under `$not_assessed`.
 
 ## Generate fairness report
 
@@ -66,7 +82,15 @@ plot_calibration(fd)
 ```{r mitigation}
 mit <- threshold_optimize(fd, objective = "equalized_odds")
 mit
+mit$status
 ```
+
+`status` is `"optimized"` when the thresholds meet `min_accuracy`,
+`"reverted"` when only the thresholds the object carries do, and
+`"below_min_accuracy"` when neither does; no thresholds are returned in
+the last case, although others that were not tried might do. The
+accuracy shown is computed on the records used to choose the
+thresholds, so check the thresholds on separate data before use.
 
 ## Intersectional analysis
 

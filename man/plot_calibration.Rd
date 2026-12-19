@@ -4,19 +4,64 @@
 \alias{plot_calibration}
 \title{Plot calibration curves by group}
 \usage{
-plot_calibration(data, n_bins = 10L)
+plot_calibration(
+  data,
+  n_bins = 10L,
+  binning = c("equal_width", "quantile"),
+  ci = FALSE,
+  ci_level = 0.95
+)
 }
 \arguments{
 \item{data}{A \link{fairness_data} object.}
 
 \item{n_bins}{Number of calibration bins. Default 10.}
+
+\item{binning}{How the bins are cut. \code{"equal_width"} (default) cuts
+\eqn{[0, 1]} into \code{n_bins} bins of equal width, whatever the
+number of records in each. \code{"quantile"} cuts each group at the
+quantiles of its own predicted probabilities, at the equally
+spaced probabilities \verb{0, 1 / n_bins, ..., 1}, so that the bins
+hold about the same number of records. The quantiles are those of
+type 7, the default of \code{\link[stats:quantile]{stats::quantile()}}. Either way a bin
+includes its upper limit, and the lowest bin its lower limit too.}
+
+\item{ci}{Logical; if \code{TRUE}, draw a Wilson score interval for the
+observed share in every bin. Default \code{FALSE}.}
+
+\item{ci_level}{Confidence level of those intervals. Default 0.95.
+Used only when \code{ci = TRUE}.}
 }
 \value{
-A ggplot object.
+A ggplot object. Its data has one row per bin drawn, with
+the columns \code{group}, \code{bin_mid} (the mean predicted probability in
+the bin), \code{observed_rate}, \code{n}, and, with \code{ci = TRUE},
+\code{rate_lower} and \code{rate_upper}.
 }
 \description{
 Assesses whether predicted probabilities match observed event
 rates within each protected group.
+}
+\details{
+A bin with fewer than two records is not drawn, and a message names
+each group that loses records in this way, with their number.
+Quantile bins hold fewer than two records once \code{n_bins} is above
+about half the size of a group. With equal-width bins the number of
+records per bin follows the distribution of the predicted
+probabilities, so bins in a sparsely covered part of the scale rest
+on few records. With quantile bins the counts are about
+equal and the bins are narrow where records are dense; records that
+share a predicted probability fall in one bin, so tied predictions
+leave fewer bins than \code{n_bins}, down to a single bin for a group
+whose predictions are all equal.
+
+The observed share in a bin is a proportion of the records that
+fall in it, so it moves a long way on a handful of events. A small
+group leaves few records per bin whichever rule is used, and its
+curve is noisy as a result; \code{ci = TRUE} shows how much. The Wilson
+interval is computed from the count of events and the count of
+records in the bin, so it covers the sampling error within that bin
+and not the choice of bins.
 }
 \examples{
 \donttest{
@@ -24,6 +69,18 @@ data(compas_sim)
 fd <- fairness_data(compas_sim$risk_score, compas_sim$recidivism,
                     compas_sim$race)
 plot_calibration(fd)
+
+# Bins of equal count, with an interval for each observed share
+plot_calibration(fd, n_bins = 5, binning = "quantile", ci = TRUE)
 }
 
 }
+\references{
+Wilson EB (1927). Probable inference, the law of succession, and
+statistical inference. \emph{Journal of the American Statistical
+Association}, 22(158):209--212. \doi{10.1080/01621459.1927.10502953}
+}
+\concept{Wilson score interval}
+\concept{calibration}
+\concept{calibration curve}
+\concept{subgroup performance}
